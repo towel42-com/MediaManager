@@ -367,15 +367,14 @@ namespace NMediaManager
             fReleaseDate.reset();
             auto cachedName = NMediaManager::NPreferences::NCore::CPreferences::instance()->cachedSearchName( fInitSearchString );
             if ( cachedName.has_value() )
-                fSearchName = cachedName.value();
+                fCompareName = cachedName.value();
             else
             {
-                fSearchName = fInitSearchString;
-                fSearchName = smartTrim( stripExistingExtraInfo( fSearchName, extendedInfo ) );
-                fSearchName = smartTrim( stripKnownExtendedData( fSearchName, extendedInfo ) );
-                fSearchName = smartTrim( stripKnownData( fSearchName ) );
-                fSearchName = smartTrim( replaceKnownAbbreviations( fSearchName ) );
-                NMediaManager::NPreferences::NCore::CPreferences::instance()->addSearchNameToCache( fInitSearchString, fSearchName );
+                fCompareName = fInitSearchString;
+                fCompareName = smartTrim( stripExistingExtraInfo( fCompareName, extendedInfo ) );
+                fCompareName = smartTrim( stripKnownExtendedData( fCompareName, extendedInfo ) );
+                fCompareName = smartTrim( replaceKnownAbbreviations( fCompareName ) );
+                NMediaManager::NPreferences::NCore::CPreferences::instance()->addSearchNameToCache( fInitSearchString, fCompareName );
             }
             fFoundExtendedInfo = extendedInfo;
 
@@ -384,11 +383,12 @@ namespace NMediaManager
             extractReleaseDate();
             extractTMDBID();
 
-            fSearchName = smartTrim( fSearchName, true, true );
+            fCompareName = smartTrim( fCompareName, true, true );
+            fSearchName = smartTrim( stripKnownData( fCompareName ) );
 
             if ( fSearchResult && !fSearchResult->isAutoSetText() )
             {
-                fSearchName = fSearchResult->getTitle();
+                fSearchName = fCompareName = fSearchResult->getTitle();
             }
 
             if ( updateSearchBy )
@@ -580,7 +580,7 @@ namespace NMediaManager
         {
             if ( !fSearchByName )
                 return true;
-            return NTowel42Utils::NStringUtils::isSimilar( name, fSearchName, fExactMatchOnly );   // if every word we are searching for is covered by name, we match.  For exact matches must be in same order
+            return NTowel42Utils::NStringUtils::isSimilar( name, fCompareName, fExactMatchOnly );   // if every word we are searching for is covered by name, we match.  For exact matches must be in same order
         }
 
         std::unordered_map< QString, std::pair< QString, TDateStringPair > > SSearchTMDBInfo::sReleaseDateLookup;
@@ -599,10 +599,10 @@ namespace NMediaManager
                     fReleaseDate.reset();
             }
 
-            auto pos = sReleaseDateLookup.find( smartTrim( fSearchName ) );
+            auto pos = sReleaseDateLookup.find( smartTrim( fCompareName ) );
             if ( pos != sReleaseDateLookup.end() )
             {
-                fSearchName = ( *pos ).second.first;
+                fCompareName = ( *pos ).second.first;
                 fReleaseDate = ( *pos ).second.second;
                 return;
             }
@@ -612,7 +612,7 @@ namespace NMediaManager
             auto regExpStr = QStringLiteral( R"((?<fulltext>[\.\(\[]%1([\.\)\]]|$)))" ).arg( regExpStr1 );
             auto regExp = QRegularExpression( regExpStr );
             Q_ASSERT( regExp.isValid() );
-            auto match = regExp.match( fSearchName );
+            auto match = regExp.match( fCompareName );
 
             if ( !match.hasMatch() )
             {
@@ -622,7 +622,7 @@ namespace NMediaManager
 
                 regExp = QRegularExpression( regExpStr );
                 Q_ASSERT( regExp.isValid() );
-                match = regExp.match( fSearchName );
+                match = regExp.match( fCompareName );
             }
 
             if ( match.hasMatch() )
@@ -633,7 +633,7 @@ namespace NMediaManager
                 if ( releaseDate.isEmpty() )
                     releaseDate = smartTrim( match.captured( "releaseDate3" ) );
 
-                if ( releaseDate != smartTrim( fSearchName ) )
+                if ( releaseDate != smartTrim( fCompareName ) )
                 {
                     NTowel42Utils::SDateSearchOptions options;
                     options.fAllowYearOnly = true;
@@ -646,10 +646,10 @@ namespace NMediaManager
                         else
                         {
                             fReleaseDate = { date, releaseDate };
-                            auto newSearchName = fSearchName;
+                            auto newSearchName = fCompareName;
                             newSearchName.replace( match.capturedStart( "fulltext" ), match.capturedLength( "fulltext" ), "" );
-                            sReleaseDateLookup[ smartTrim( fSearchName ) ] = std::make_pair( newSearchName, fReleaseDate.value() );
-                            fSearchName = newSearchName;
+                            sReleaseDateLookup[ smartTrim( fCompareName ) ] = std::make_pair( newSearchName, fReleaseDate.value() );
+                            fCompareName = newSearchName;
                         }
                     }
                 }
@@ -734,7 +734,7 @@ namespace NMediaManager
 
         void SSearchTMDBInfo::extractDiskNum()
         {
-            hasDiskNumber( fSearchName, fDiskNum, fSearchResult );
+            hasDiskNumber( fCompareName, fDiskNum, fSearchResult );
         }
 
         void SSearchTMDBInfo::extractTVInfo()
@@ -743,9 +743,9 @@ namespace NMediaManager
             QString episodeStr;
             if ( isTVMedia() )
             {
-                auto tmpSearchString = fSearchName;
-                looksLikeTVShow( fSearchName, &tmpSearchString, &seasonStr, &episodeStr, &fSubTitle );
-                fSearchName = tmpSearchString;
+                auto tmpSearchString = fCompareName;
+                looksLikeTVShow( fCompareName, &tmpSearchString, &seasonStr, &episodeStr, &fSubTitle );
+                fCompareName = tmpSearchString;
                 fSubTitle = smartTrim( fSubTitle, true );
             }
 
@@ -776,11 +776,11 @@ namespace NMediaManager
         void SSearchTMDBInfo::extractTMDBID()
         {
             auto regExp = QRegularExpression( R"((?<fulltext>\[tmdbid=(?<tmdbid>\d+)\]))" );
-            auto match = regExp.match( fSearchName );
+            auto match = regExp.match( fCompareName );
             if ( match.hasMatch() )
             {
                 fTMDBID = smartTrim( match.captured( "tmdbid" ) );
-                fSearchName.replace( match.capturedStart( "fulltext" ), match.capturedLength( "fulltext" ), "" );
+                fCompareName.replace( match.capturedStart( "fulltext" ), match.capturedLength( "fulltext" ), "" );
             }
             if ( fSearchResult )
                 fTMDBID = fSearchResult->getSearchTMDBID();
@@ -863,7 +863,7 @@ namespace NMediaManager
 
         QStringList SSearchTMDBInfo::getSearchStrings() const
         {
-            return fSearchName.split( QRegularExpression( R"([\s\.])" ), NTowel42Utils::NStringUtils::TSkipEmptyParts );
+            return fCompareName.split( QRegularExpression( R"([\s\.])" ), NTowel42Utils::NStringUtils::TSkipEmptyParts );
         }
 
         std::list< int > SSearchTMDBInfo::episodesFromString( const QString &episodeStr, bool &aOK ) const

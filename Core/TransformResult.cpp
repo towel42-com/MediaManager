@@ -508,6 +508,9 @@ namespace NMediaManager
             if ( !rhs )
                 return true;
 
+            if ( searchInfo->compareName() == title() && ( searchInfo->compareName() != rhs->title() ) )
+                return true;
+
             if ( searchInfo->searchName() == title() && ( searchInfo->searchName() != rhs->title() ) )
                 return true;
 

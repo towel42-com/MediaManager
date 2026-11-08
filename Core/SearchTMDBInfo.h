@@ -72,6 +72,7 @@ namespace NMediaManager
 
             void setSearchName( const QString &searchName ) { fSearchName = searchName; }
             QString searchName() const { return fSearchName; }
+            QString compareName() const { return fCompareName; }
             QString subTitle() const { return fSubTitle; }
 
             bool isTVMedia() const;
@@ -167,6 +168,7 @@ namespace NMediaManager
             static QStringList stripOutPositions( const QString &inString, const std::list< std::pair< int, int > > &positions );
 
             QString fSearchName;
+            QString fCompareName;
             std::optional< TDateStringPair > fReleaseDate;
             static std::unordered_map< QString, std::pair< QString, TDateStringPair > > sReleaseDateLookup;
             std::optional< int > fPageNumber;
