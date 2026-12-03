@@ -218,8 +218,7 @@ namespace NMediaManager
                     {
                         retVal << "-map"
                                << "0:s?"   //
-                               << "-c:s"
-                               << "srt";
+                               << "-c:s" << QStringLiteral( "copy" );
                     }
                     else
                     {
@@ -228,33 +227,24 @@ namespace NMediaManager
                         int subTitleStreamNum = 0;
                         for ( int ii = 0; ii < numSubtitleStreams; ++ii )
                         {
-                            retVal << "-map" << QStringLiteral( "0:s:%1?" ).arg( subTitleStreamNum );
 
                             auto currCodec = subtitleCodecs[ ii ].toLower();
                             auto subTitleCodec = QStringLiteral( "copy" );
                             if ( isEncoderFormat( mediaInfo, "matroska" ) )
                             {
-                                subTitleCodec = "srt";
-                                //if ( ( currCodec == "ass" ) || ( currCodec == "srt" ) || ( currCodec == "ssa" ) || ( currCodec == "hdmv_pgs_subtitle" ) || ( currCodec == "subrip" ) || ( currCodec == "xsub" ) || ( currCodec == "dvdsub" ) || ( currCodec == "dvd_subtitle" ) )
-                                //    subTitleCodec = QStringLiteral( "copy" );
-                                //else
-                                //subTitleCodec = "srt";
+                                subTitleCodec = QStringLiteral( "copy" );
                             }
                             else if ( isEncoderFormat( mediaInfo, "mp4" ) )
                             {
-                                if ( currCodec == "mov_text" )
-                                    subTitleCodec = QStringLiteral( "copy" );
-                                else
-                                    subTitleCodec = "mov_text";
+                                subTitleCodec = QStringLiteral( "copy" );
                             }
                             else if ( isEncoderFormat( mediaInfo, "mov" ) )
                             {
-                                if ( currCodec == "mov_text" )
-                                    subTitleCodec = QStringLiteral( "copy" );
-                                else
-                                    subTitleCodec = "mov_text";
+                                subTitleCodec = QStringLiteral( "copy" );
                             }
-                            retVal << QStringLiteral( "-c:s:%1" ).arg( subTitleStreamNum++ ) << subTitleCodec;
+                            retVal << "-map" 
+                                   << QStringLiteral( "0:s:%1?" ).arg( subTitleStreamNum )
+                                   << QStringLiteral( "-c:s:%1" ).arg( subTitleStreamNum++ ) << subTitleCodec;
                         }
 
                         int fileNum = 1;
