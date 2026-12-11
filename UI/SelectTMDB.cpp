@@ -81,7 +81,7 @@ namespace NMediaManager
 
             fImpl->searchName->setText( fPrevSearchName = searchInfo->searchName() );
             fImpl->searchSeason->setValue( searchInfo->season() );
-            fImpl->searchEpisode->setValue( searchInfo->hasEpisodes() ? searchInfo->episodes().front() : -1 );
+            fImpl->searchEpisode->setValue( searchInfo->hasEpisodes() ? searchInfo->episodes().first : -1 );
             fImpl->searchReleaseYear->setText( searchInfo->releaseDate().second );
             fImpl->searchTMDBID->setText( searchInfo->tmdbIDString() );
             fImpl->byName->setChecked( fSearchTMDB->searchByName() );
@@ -173,8 +173,7 @@ namespace NMediaManager
         }
 
         const QString apiKeyV3 = "7c58ff37c9fadd56c51dae3a97339378";
-         const QString apiKeyV4 =
-            "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3YzU4ZmYzN2M5ZmFkZDU2YzUxZGFlM2E5NzMzOTM3OCIsInN1YiI6IjVmYTAzMzJiNjM1MDEzMDAzMTViZjg2NyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.MBAzJIxvsRm54kgPKcfixxtfbg2bdNGDHKnEt15Nuac";
+        const QString apiKeyV4 = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3YzU4ZmYzN2M5ZmFkZDU2YzUxZGFlM2E5NzMzOTM3OCIsInN1YiI6IjVmYTAzMzJiNjM1MDEzMDAzMTViZjg2NyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.MBAzJIxvsRm54kgPKcfixxtfbg2bdNGDHKnEt15Nuac";
 
         void CSelectTMDB::deleteParent( QTreeWidgetItem *item )
         {
@@ -598,9 +597,9 @@ namespace NMediaManager
             searchInfo->setReleaseDate( fImpl->searchReleaseYear->text().trimmed() );
             searchInfo->setSeason( fImpl->searchSeason->value() );
             if ( fImpl->searchEpisode->value() > 0 )
-                searchInfo->setEpisodes( { fImpl->searchEpisode->value() } );
+                searchInfo->setEpisodes( { fImpl->searchEpisode->value(), -1 } );
             else
-                searchInfo->setEpisodes( {} );
+                searchInfo->setEpisodes( { -1, -1 } );
             searchInfo->setTMDBID( fImpl->searchTMDBID->text().trimmed() );
             searchInfo->setMediaType( fImpl->searchForTVShows->isChecked() ? NCore::EMediaType::eTVShow : NCore::EMediaType::eMovie );
             searchInfo->setExactMatchOnly( fImpl->exactMatchesOnly->isChecked() );

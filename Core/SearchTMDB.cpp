@@ -29,6 +29,7 @@
 
 #include "T42-Utils/StringUtils.h"
 #include "T42-Utils/QtUtils.h"
+#include "T42-Utils/utils.h"
 
 #include <QUrl>
 #include <QUrlQuery>
@@ -853,7 +854,8 @@ namespace NMediaManager
                 addResult( seasonInfo );
             }
 
-            auto searchEpisodes = fSearchInfo->episodes();
+            auto searchEpisodes = NTowel42Utils::getExpandedValues( fSearchInfo->episodes(), -1 );
+
             bool anEpisodeNotFound = false;
             for ( auto &&ii : searchEpisodes )
             {

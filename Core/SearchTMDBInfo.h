@@ -101,14 +101,10 @@ namespace NMediaManager
             int season() const { return fSeason; }
             void setSeason( int value ) { fSeason = value; }
 
-            bool hasEpisodes() const { return !fEpisodes.empty(); }
+            bool hasEpisodes() const { return fEpisodes.first != -1; }
             QString episodeString( bool forDebug ) const;
-            std::list< int > episodes() const { return fEpisodes; }
-            void setEpisodes( const std::list< int > &value )
-            {
-                fEpisodes = value;
-                fEpisodes.sort();
-            }
+            std::pair< int, int > episodes() const { return fEpisodes; }
+            void setEpisodes( const std::pair< int, int > &episodes ) { fEpisodes = episodes; }
 
             QString getExtendedInfo() const { return fFoundExtendedInfo; }
             QString toString( bool forDebug ) const;
@@ -118,7 +114,8 @@ namespace NMediaManager
             template< typename T >
             bool isMatch( const TDateStringPair &releaseDate, const T &tmdbid, const QString &name ) const
             {
-                auto retVal = ( tmdbIDSet() && isMatchingTMDBID( tmdbid ) ) || ( isMatchingDate( releaseDate ) && isMatchingTMDBID( tmdbid ) && isMatchingName( name ) );
+                auto tmdbMatch = ( tmdbIDSet() && isMatchingTMDBID( tmdbid ) );
+                auto retVal = tmdbMatch || ( isMatchingDate( releaseDate ) && !tmdbIDSet() && isMatchingName( name ) );
                 return retVal;
             }
 
@@ -147,10 +144,12 @@ namespace NMediaManager
             bool isSeasonMatch( int seasonToMatch ) const;
             bool isSeasonMatch( const QString &seasonToMatch ) const;
             bool isEpisodeMatch( const std::list< int > &episodeMatch ) const;
+
+            bool isEpisodeMatch( const std::pair< int, int > &episodeMatch ) const;
             bool isEpisodeMatch( const QString &episodeToMatch ) const;
 
         private:
-            std::list< int > episodesFromString( const QString &episodeStr, bool &aOK ) const;
+            std::pair< int, int > episodesFromString( const QString &episodeStr, bool &aOK ) const;
 
             QStringList getSearchStrings() const;
 
@@ -173,7 +172,7 @@ namespace NMediaManager
             static std::unordered_map< QString, std::pair< QString, TDateStringPair > > sReleaseDateLookup;
             std::optional< int > fPageNumber;
             int fSeason{ -1 };
-            std::list< int > fEpisodes;
+            std::pair< int, int > fEpisodes{ -1, -1 };   // episodes HAS to be contiguous for emby
             int fDiskNum{ -1 };
             QString fTMDBID;
             QString fShowTMDBID;

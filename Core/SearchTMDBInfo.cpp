@@ -447,10 +447,10 @@ namespace NMediaManager
 
         QString SSearchTMDBInfo::episodeString( bool forDebug ) const
         {
-            if ( fEpisodes.empty() )
+            if ( fEpisodes.first == -1 )
                 return forDebug ? "<Not Set>" : QString();
 
-            auto groupedEpisodes = NTowel42Utils::groupContiguousNumbers( fEpisodes );
+            auto groupedEpisodes = NTowel42Utils::groupContiguousNumbers<int>( fEpisodes, -1 );
             return QString::fromStdString( NTowel42Utils::contiguousNumbersText( groupedEpisodes, 2 ) );
         }
 
@@ -499,24 +499,30 @@ namespace NMediaManager
             return isSeasonMatch( season );
         }
 
+        bool SSearchTMDBInfo::isEpisodeMatch( const std::pair< int, int > &episodeMatch ) const
+        {
+            return ( episodeMatch.first == fEpisodes.first ) && ( episodeMatch.second == fEpisodes.second );
+        }
+
         bool SSearchTMDBInfo::isEpisodeMatch( const std::list< int > &episodeMatch ) const
         {
-            if ( episodeMatch.empty() )
-                return fEpisodes.empty();
-            if ( fEpisodes.empty() )
-                return false;
-            return episodeMatch == fEpisodes;
+            std::list< int > episodeList;
+            if ( fEpisodes.first != -1 )
+                episodeList = NTowel42Utils::getExpandedValues( fEpisodes, -1 );
+
+            return episodeList == episodeMatch;
         }
 
         bool SSearchTMDBInfo::isEpisodeMatch( const QString &episodeStr ) const
         {
             if ( episodeStr.isEmpty() )
-                return fEpisodes.empty();
+                return fEpisodes.first == -1;
 
             bool aOK = false;
             auto episodes = episodesFromString( episodeStr, aOK );
             if ( !aOK )
-                episodes.clear();
+                episodes = { -1, -1 };
+            
             return isEpisodeMatch( episodes );
         }
 
@@ -761,7 +767,7 @@ namespace NMediaManager
                 bool aOK = false;
                 fEpisodes = episodesFromString( episodeStr, aOK );
                 if ( !aOK )
-                    fEpisodes.clear();
+                    fEpisodes = { -1, -1 };
             }
 
             if ( !seasonStr.isEmpty() )
@@ -866,9 +872,10 @@ namespace NMediaManager
             return fCompareName.split( QRegularExpression( R"([\s\.])" ), NTowel42Utils::NStringUtils::TSkipEmptyParts );
         }
 
-        std::list< int > SSearchTMDBInfo::episodesFromString( const QString &episodeStr, bool &aOK ) const
+        std::pair< int, int > SSearchTMDBInfo::episodesFromString( const QString &episodeStr, bool &aOK ) const
         {
-            return NTowel42Utils::intsFromString( episodeStr, QStringLiteral( R"((?:E|Episode\s*)?)" ), true, &aOK );
+            auto list = NTowel42Utils::intsFromString( episodeStr, QStringLiteral( R"((?:E|Episode\s*)?)" ), true, &aOK );
+            return NTowel42Utils::getCompressedStartEnd( list, -1 );
         }
     }
 }

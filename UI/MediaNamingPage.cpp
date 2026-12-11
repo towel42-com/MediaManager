@@ -29,6 +29,7 @@
 #include "Core/SearchTMDB.h"
 
 #include "T42-Utils/QtUtils.h"
+#include "T42-Utils/utils.h"
 #include "T42-Utils/DoubleProgressDlg.h"
 
 #include <QTimer>
@@ -189,26 +190,13 @@ namespace NMediaManager
                         QString msg;
                         QString fullMsg;
 
-                        if(releaseDates.empty())
-                        {
-                            auto titleInfo = model()->getTransformResult( searchIndex, false );
-                            auto searchInfo = std::make_shared< NCore::SSearchTMDBInfo >( name, titleInfo );
-                            if ( forcedMediaType.has_value() )
-                                searchInfo->setMediaType( forcedMediaType.value() );
-
-                            searchInfo->setExactMatchOnly( NPreferences::NCore::CPreferences::instance()->getExactMatchesOnly() );
-                            if ( mediaType.has_value() )
-                                searchInfo->setMediaType( mediaType.value() );
-
-                            auto msg = tr( "Adding Background Search for '%1'" ).arg( QDir( fDirName ).relativeFilePath( path ) );
-                            auto fullMsg = msg + QStringLiteral( "\n\t%1\n" ).arg( searchInfo->toString( false ) );
-                            fSearchTMDB->addSearch( path, searchInfo );
-                        }
+                        releaseDates.push_back( QDate() );
                         for ( auto &&releaseDate : releaseDates )
                         {
                             auto titleInfo = model()->getTransformResult( searchIndex, false );
                             auto searchInfo = std::make_shared< NCore::SSearchTMDBInfo >( name, titleInfo );
-                            searchInfo->setReleaseDate( releaseDate.toString() );
+                            if ( releaseDate.isValid() )
+                                searchInfo->setReleaseDate( releaseDate.toString() );
                             if ( forcedMediaType.has_value() )
                                 searchInfo->setMediaType( forcedMediaType.value() );
 
@@ -293,11 +281,14 @@ namespace NMediaManager
 
                 if ( searchInfo->hasEpisodes() )
                 {
-                    QString chosen;
                     auto episodes = searchInfo->episodes();
-                    auto ii = episodes.begin();
+                    auto episodeList = NTowel42Utils::getExpandedValues( episodes, -1 );
+
+                    auto ii = episodeList.begin();
                     auto jj = results.begin();
-                    for ( ; ( ii != episodes.end() ) && ( jj != results.end() ); ++ii, ++jj )
+
+                    QString chosen;
+                    for ( ; ( ii != episodeList.end() ) && ( jj != results.end() ); ++ii, ++jj )
                     {
                         if ( !chosen.isEmpty() )
                             chosen += ", ";
@@ -325,9 +316,11 @@ namespace NMediaManager
                         if ( searchInfo->hasEpisodes() )
                         {
                             auto episodes = searchInfo->episodes();
-                            auto ii = episodes.begin();
+                            auto episodeList = NTowel42Utils::getExpandedValues( episodes, -1 );
+
+                            auto ii = episodeList.begin();
                             auto jj = results.begin();
-                            for ( ; ( ii != episodes.end() ) && ( jj != results.end() ); ++ii, ++jj )
+                            for ( ; ( ii != episodeList.end() ) && ( jj != results.end() ); ++ii, ++jj )
                             {
                                 results.front()->mergeEpisodeResults( *jj );
                             }

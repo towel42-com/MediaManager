@@ -51,7 +51,16 @@ namespace NMediaManager
             if ( fEpisode == rhs->fEpisode )
                 return;
 
-            fExtraEpisodes.push_back( rhs );
+            bool found = false;
+            for(auto ii = fExtraEpisodes.begin(); !found && ( ii != fExtraEpisodes.end() ); ++ii)
+            {
+                if(rhs->fEpisode == (*ii)->fEpisode)
+                {
+                    found = true;
+                }
+            }
+            if ( !found )
+                fExtraEpisodes.push_back( rhs );
         }
 
         QString CTransformResult::getTitle() const
@@ -264,7 +273,7 @@ namespace NMediaManager
                 episodes.push_back( ii->episode().toInt() );
 
             auto groupedEpisodes = NTowel42Utils::groupContiguousNumbers( episodes );
-            auto retVal = QString::fromStdString( NTowel42Utils::contiguousNumbersText( groupedEpisodes, 2 ) );
+            auto retVal = QString::fromStdString( NTowel42Utils::contiguousNumbersText( groupedEpisodes, 2, "E" ) );
             if ( retVal.startsWith( 'E' ) )
                 retVal = retVal.mid( 1 );
             return retVal;
